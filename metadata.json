@@ -1,0 +1,11 @@
+{
+  "name": "CringeVault",
+  "description": "A survival guide for 13-year-olds featuring embarrassing parent wisdom, voice recordings, and motivational mascots.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "audio_recording",
+    "image_upload"
+  ]
+}

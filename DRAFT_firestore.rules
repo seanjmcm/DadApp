@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Helper
+    function isValidVault(data) {
+      return data.parentName is string && data.parentName.size() <= 50
+        && data.childName is string && data.childName.size() <= 50
+        && data.ownerId == request.auth.uid
+        && (data.get('image', '') is string && data.get('image', '').size() <= 2000000) // 2MB limit for base64
+        && (data.get('recordings', []).size() <= 3)
+        // Check array items if present
+        && (data.get('recordings', []).size() == 0 || (
+          data.recordings[0].title is string && data.recordings[0].audio is string
+        ));
+    }
+
+    match /vaults/{vaultId} {
+      // Read access: Anyone with the vaultId can read (the "Child" access)
+      // This allows children to hear their parents without needing an account
+      allow get: if isValidId(vaultId);
+      
+      // List access: ONLY the parent can list their own vaults
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Create access: Signed in parent can create a vault
+      allow create: if isSignedIn() 
+        && isValidId(vaultId)
+        && isValidVault(incoming())
+        && incoming().createdAt == request.time;
+
+      // Update access: ONLY the owner can update
+      allow update: if isOwner(existing().ownerId)
+        && isValidVault(incoming())
+        && incoming().ownerId == existing().ownerId
+        && (
+          // Action: Update details/recordings
+          incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'childName', 'recordings', 'image', 'cringeQuote'])
+        );
+
+      allow delete: if isOwner(existing().ownerId);
+    }
+  }
+}

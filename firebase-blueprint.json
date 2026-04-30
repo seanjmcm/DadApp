@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "Vault": {
+      "title": "Cringe Vault",
+      "description": "A collection of embarrassing parent memories and recordings.",
+      "type": "object",
+      "properties": {
+        "parentName": { "type": "string", "description": "The name of the parent." },
+        "childName": { "type": "string", "description": "The name of the child." },
+        "image": { "type": "string", "description": "Base64 encoded image or URL." },
+        "recordings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "audio": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          },
+          "description": "Array of up to 3 voice recordings."
+        },
+        "cringeQuote": { "type": "string", "description": "A funny parent quote." },
+        "ownerId": { "type": "string", "description": "The UID of the parent who created the vault." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "parentName", "childName"]
+    }
+  },
+  "firestore": {
+    "/vaults/{vaultId}": {
+      "schema": "Vault",
+      "description": "Individual storage for each parent's survival kit."
+    }
+  }
+}

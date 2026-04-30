@@ -1,0 +1,17 @@
+{
+  "name": "CringeVault",
+  "short_name": "CringeVault",
+  "description": "Parental Survival Unit - Cringe Edition",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFD93D",
+  "theme_color": "#4834D4",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/5602/5602732.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

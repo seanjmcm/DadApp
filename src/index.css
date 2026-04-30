@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-bento-yellow: #FFD93D;
+  --color-bento-red: #FF6B6B;
+  --color-bento-purple: #6C5CE7;
+  --color-bento-orange: #FF8B13;
+  --color-bento-blue: #4834D4;
+  --color-bento-green: #6AB04C;
+}
+
+@layer base {
+  body {
+    @apply bg-bento-yellow text-[#2D3436] antialiased;
+  }
+}
